@@ -44,6 +44,7 @@ class QwenLoraConverterNode:
         
         # 转换key值格式
         converted_dict = self._convert_keys(lora_data)
+        converted_dict = self._fix_prefix(converted_dict)
         
         # 保存转换后的文件
         base_name = os.path.splitext(os.path.basename(lora_file))[0]
@@ -58,6 +59,7 @@ class QwenLoraConverterNode:
             return ()
         
         return ()
+    
     
     def _convert_keys(self, lora_data):
         converted_dict = {}
@@ -79,6 +81,23 @@ class QwenLoraConverterNode:
             converted_dict[full_key] = value
         
         return converted_dict
+    
+
+    def _fix_prefix(self, lora_data):
+        converted_dict = {}
+        for key, value in lora_data.items():
+            if key.startswith("transformer_blocks."):
+                fixed_key = "diffusion_model." + key
+                converted_dict[fixed_key] = value
+            elif key.startswith("transformer.transformer_blocks"):
+               fixed_key = key.replace("transformer.transformer_blocks", "diffusion_model.transformer_blocks", 1)
+               converted_dict[fixed_key] = value
+            else:
+                converted_dict[key] = value
+                continue
+       
+        return converted_dict
+
 
 # 注册节点
 NODE_CLASS_MAPPINGS = {
